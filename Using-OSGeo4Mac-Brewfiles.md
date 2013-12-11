@@ -1,4 +1,4 @@
-Included within the tap when doing `brew tap dakcarto/osgeo4mac` is the **brewfiles** directory, which is located at `HOMEBREW_PREFIX/Library/Taps/dakcarto-osgeo4mac/brewfiles`. Brewfiles allow you to set up an entire toolset environment in Homebrew with only a couple of commands. This is especially useful if setting up an environment from scratch.
+Included within the tap when doing `brew tap dakcarto/osgeo4mac` is the [**brewfiles** directory](https://github.com/dakcarto/homebrew-osgeo4mac/tree/master/brewfiles), which is located at `HOMEBREW_PREFIX/Library/Taps/dakcarto-osgeo4mac/brewfiles`. Brewfiles allow you to set up an entire toolset environment in Homebrew with only a couple of commands. This is especially useful if setting up an environment from scratch.
 
 Brewfiles contain a listing of truncated commands, which will be appended to the base `brew` command, i.e. `brew <command>`, and line comments starting with `#`. They are run using the contributed `bundle` command:
 ```
