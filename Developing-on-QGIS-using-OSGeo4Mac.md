@@ -2,12 +2,25 @@ In addition to using this tap to install a [QGIS stable formula](https://github.
 
 > Note: This setup, though heavily tested, is currently _experimental_ and may change. A more stable and time-tested setup is outlined in the QGIS [INSTALL](https://github.com/qgis/QGIS/blob/master/INSTALL) document.
 
-### Development Tools
+## Development Tools
 
 This tutorial is based upon using the following open source software:
 * [Qt Creator](http://qt-project.org/downloads) for CMake/C++ development ([core source](https://github.com/qgis/QGIS/tree/master/src) and [plugins](https://github.com/qgis/QGIS/tree/master/src/plugins))
 * [PyCharm Community Edition](http://www.jetbrains.com/pycharm/download/) for Python development ([PyQGIS plugins/apps](http://docs.qgis.org/testing/en/docs/pyqgis_developer_cookbook/), [Python unit tests](https://github.com/qgis/QGIS/tree/master/tests/src/python), [reStructuredText for documentation](https://github.com/qgis/QGIS-Documentation)).
-* Mac OS X [XCode](https://developer.apple.com/xcode/downloads/) and [Command Line Tools](http://stackoverflow.com/questions/9329243), for Homebrew and building QGIS source. QGIS's [CMake](http://www.cmake.org) build process uses generated Makefiles for building QGIS source directly with `clang`, _not via Xcode project files_, i.e. Xcode.app is not needed for compiling.
+
+Mac OS X [XCode](https://developer.apple.com/xcode/downloads/) and [Command Line Tools](http://stackoverflow.com/questions/9329243), for Homebrew and building QGIS source. QGIS's [CMake](http://www.cmake.org) build process uses generated Makefiles for building QGIS source directly with `clang`, _not via Xcode project files_, i.e. Xcode.app is not needed for compiling.
+
+## Install Homebrew
+
+See http://brew.sh and [homebrew/wiki/Installation](https://github.com/Homebrew/homebrew/wiki/Installation)
+
+Default install method:
+```sh
+ruby -e "$(curl -fsSL https://raw.github.com/Homebrew/homebrew/go/install)"
+brew update
+
+brew doctor # <-- and fix everything that it mentions, if you can
+```
 
 ### Homebrew Prefix
 
@@ -15,11 +28,25 @@ While all of the formulae and scripts support building QGIS using a Homebrew non
 
 If desired, this setup supports builds where the OSGeo4Mac deps are in a non-standard Homebrew location, e.g. `/usr/local/osgeo4mac` or `/opt/osgeo4mac`, instead of `/usr/local`. This allows for multiple build scenarios, including placing the dependencies on an external drive, though that requires building all deps with special 'bottle' parameters (see advanced utility [`brew stack`](https://github.com/OSGeo/homebrew-osgeo4mac/blob/master/cmd/brew-stack.rb) and its [command line completion](https://github.com/OSGeo/homebrew-osgeo4mac/blob/master/etc/bash_completion.d/brew_stack_completion.sh)).
 
-### Install Python Dependencies
+### Install Some Basic Formulae
 
-The first important decision to make is regarding whether to use Homebrew's or the OS X system Python. Newer Mac system's (>= 10.7) have a version of Python 2.7 installed, so using Homebrew's is unnecessary. However, the more formulae you install, the higher likelihood you will end up running into a formulae that requires installing Homebrew's Python.
+```
+brew install bash-completion
+brew install git
+```
+
+## Install Python Dependencies
+
+The first important decision to make is regarding whether to use Homebrew's or the OS X system Python. QGIS currently only supports Python 2.5-2.7. Newer Mac system's (>= 10.7) have a version of Python 2.7 installed, so using Homebrew's is unnecessary. However, the more formulae you install, the higher likelihood you will end up running into a formulae that requires installing Homebrew's Python.
 
 > **Important Note:** If you intend to also have the latest [stable version of QGIS and its supporting frameworks from Kyngchaos.com](http://www.kyngchaos.com/software/qgis) installed concurrently with a separate master build of QGIS, it is _highly recommended_ you use Homebrew's Python, since it will allow you to isolate some Python dependencies that may cause crashes, namely modules that link to different supporting libraries. For example, the `osgeo.gdal` and `osgeo.ogr` modules referenced by `/Library/Python/2.7/site-packages/gdal-py2.7.pth` will link to `/Library/Frameworks/GDAL.framework` components instead of to Homebrew's `gdal` formula install.
+
+If using Homebrew Python 2.7, install with:
+
+```sh
+brew info python # review options
+brew install python # [--with-option ...]
+```
 
 Install required Python modules:
 
@@ -33,25 +60,28 @@ Other Python modules installed automatically by Homebrew in next step:
 
 * [sip](https://github.com/Homebrew/homebrew/blob/master/Library/Formula/sip.rb), [PyQt4](https://github.com/Homebrew/homebrew/blob/master/Library/Formula/pyqt.rb), [QScintilla2](https://github.com/Homebrew/homebrew/blob/master/Library/Formula/qscintilla2.rb), [pyspatialite](https://github.com/OSGeo/homebrew-osgeo4mac/blob/master/Formula/pyspatialite.rb) (supports libspatialite 4.x), [`osgeo.gdal` and `osgeo.ogr`, etc.](https://github.com/Homebrew/homebrew/blob/master/Library/Formula/gdal.rb)
 
-### Install Build and Linked Library Dependencies
+## Install Build and Linked Library Dependencies
 
 > Note: substitute **`qgis-xx`** for whatever is the [latest stable version of QGIS's formula](https://github.com/OSGeo/homebrew-osgeo4mac/tree/master/Formula), e.g. `qgis-24`.
 
-```
+```sh
 brew tap homebrew/science
 brew tap osgeo/osgeo4mac
-brew install qgis-xx --only-dependencies --with-grass --with-globe [--with-some-other-option]
+brew info qgis-xx # review options
+brew deps --tree qgis-xx --with-grass --with-globe [--with-some-option ...] # to see what dependencies will be included
+brew install qgis-xx --only-dependencies --with-grass --with-globe [--with-some-option ...]
 ```
+
 You do not have to actually do `brew install qgis-xx` unless you also want the stable version installed. If you do have other QGIS formulae installed, and are planning on _installing_ your development build (not just running from the build directory), you should unlink the formula(e) installs, e.g.:
 
-```
+```sh
 brew unlink qgis-xx
 ```
 This will ensure the `qgis.core`, etc. Python modules of the formula(e) installs are not overwritten by the development build upon `make install`. All `qgis-xx` formulae QGIS applications will run just fine from their Cellar keg install directory. _Careful_, though, as multiple QGIS installs will probably all share the same application preference files; so, don't run them concurrently.
 
 The `--enable-isolation` option is specific to the `qgis-xx` formulae install, but will have the effect of forcing the use of Homebrew's Python. If you intend to isolate your development build, you can just add `--enable-isolation` when building dependencies, then install the noted required Python modules after the dependencies are built.
 
-#### Optional External Dependencies
+### Optional External Dependencies
 
 The [Processing framework](http://docs.qgis.org/testing/en/docs/user_manual/processing/index.html) of QGIS can leverage many external geospatial applications and utilities, which _do not_ need to be built as dependencies prior to building QGIS:
 
@@ -63,13 +93,13 @@ The [Processing framework](http://docs.qgis.org/testing/en/docs/user_manual/proc
 
 The `gpsbabel` formula is installed as a dependency, though you may have to define the path to its binary when using QGIS's [GPS Tools](http://docs.qgis.org/testing/en/docs/user_manual/working_with_gps/plugins_gps.html).
 
-### Clone QGIS Source
+## Clone QGIS Source
 
 See the QGIS [INSTALL](https://github.com/qgis/QGIS/blob/master/INSTALL) document for information on using git to clone the source tree.
 
 QGIS's build setup uses CMake, which supports 'out-of-source' build directories. It is recommended to create a separate build directory, either within the source tree, or outside it. Since the (re)build process can generate _many_ files, consider creating a separate partition on which to place the build directory. Such a setup can significantly reduce fragmentation on your main startup drive.
 
-### Customize Build Scripts
+## Customize Build Scripts
 
 This tap offers several convenience scripts for use in Qt Creator, or wrapper build scripts, to aid in building/installing QGIS, located at:
 
@@ -81,11 +111,11 @@ HOMEBREW_PREFIX/Library/Taps/osgeo/homebrew-osgeo4mac/scripts
 
 The scripts will be used when configuring the QGIS project in Qt Creator.
 
-#### Open and review scripts:
+### Open and review scripts:
 
 > Note: scripts expect the HOMEBREW_PREFIX environment variable to be set, e.g. in your .bash_profile:
 
-  ```
+  ```bash
   export HOMEBREW_PREFIX=/usr/local
   ```
 
@@ -97,13 +127,13 @@ The scripts will be used when configuring the QGIS project in Qt Creator.
 
 * [qgis-creator-install.sh](https://github.com/OSGeo/homebrew-osgeo4mac/blob/master/scripts/qgis-creator-install.sh) - Installs the app and ensures QGIS.app has proper environment variables, so it can be moved around on the filesystem. Currently, QGIS.app bundling beyond [QGIS_MACAPP_BUNDLE=0](https://github.com/qgis/QGIS/tree/master/mac) is not supported. Since all dependencies are in your `HOMEBREW_PREFIX`, no complex bundling is necessary, unless you intend to relocate the built app to another Mac.
 
-#### Other Scripts
+### Other Scripts
 
 * [enviro/python_startup.py](https://github.com/OSGeo/homebrew-osgeo4mac/blob/master/enviro/python_startup.py) - Strips from Python's `sys.path` any entry that starts with `/Library`, which ensures a Homebrew Python or concurrent install with Kyngchaos's stable is not pulling in conflicting modules from `/Library/Python/2.7/site-packages` or `/Library/Frameworks`. It is not intended to be edited or copied outside of the tap's path, but can be, if you also update the build scripts.
 
 * [enviro/osgeo4mac.env](https://github.com/OSGeo/homebrew-osgeo4mac/blob/master/enviro/osgeo4mac.env) - Is a file intended to be sourced in your bash shell to set up an environment for working with a OSGeo4Mac-enabled Homebrew install. Read the comments at the beginning of the file, and consider adding a custom `~/.osgeo4mac.env` to set things like EDITOR, HOMEBREW_GITHUB_API_TOKEN, and other HOMEBREW_* variables.
 
-### Configure "Build and Run" Preferences in Qt Creator
+## Configure "Build and Run" Preferences in Qt Creator
 
 * Define Homebrew's Qt as an available version:
 
@@ -115,11 +145,11 @@ The scripts will be used when configuring the QGIS project in Qt Creator.
 
   If the Xcode Command Line Tools are installed properly, and on Mac OS X 10.9, the LLDB debugger should be found. If not, you may have to locate it. 
 
-  If using `clang` and on Mac OS X 10.9, with Qt 4.8.6, you may need to set the Qt mkspec to `unsupported/macx-clang-libc++` due to [changes in the underlying standard C++ libraries](https://github.com/Homebrew/homebrew/wiki/C++-Standard-Libraries).
+  If using `clang` and on Mac OS X 10.9, with Qt 4.8.6, you may need to set the Qt mkspec to `unsupported/macx-clang-libc++` due to [changes in the underlying standard C++ libraries](https://github.com/Homebrew/homebrew/wiki/C++-Standard-Libraries). This is not necessary for building QGIS, since it uses CMake. It is important for projects that use the same kit, but build using `qmake`.
 
 * If you installed to a non-standard HOMEBREW_PREFIX, you may have to browse and set the path to the `cmake` executable.
 
-### Open QGIS Source Code as Project in Qt Creator
+## Open QGIS Source Code as Project in Qt Creator
 
 * Select `File -> Open File or Project...` and browse/open `/path/to/source/of/QGIS/CMakeLists.txt` which opens the CMake Wizard:
 
@@ -129,7 +159,7 @@ The scripts will be used when configuring the QGIS project in Qt Creator.
 
 * Generate the Unix Makefiles. If there are errors, they will have to be resolved, or the project can not be initialized and opened.
 
-### Configure Project in Qt Creator
+## Configure Project in Qt Creator
 
 Once the project has been initialized, you need to set up the build steps for the QGIS source. While the scripts are not necessary, they reduce the number of build steps needed and simplify building QGIS outside of Qt Creator as well. If you forgo the scripts, you will need to investigate them in order to help set up your own custom build steps.
 
@@ -145,7 +175,7 @@ Once the project has been initialized, you need to set up the build steps for th
     * **`PATH`** is manually prepended with your `HOMEBREW_PREFIX` (Qt Creator doesn't expand user-set variables). Allows the build process to find required executables, like `sip`.
     * **`PYTHONHOME`**, if using Homebrew's Python, is set to the Current Python framework, manually prepended with your `HOMEBREW_PREFIX`. This keeps Homebrew from importing Python modules located in `/Library/Python/2.7/site-packages` before similar modules in Homebrew's `site-packages`.
 
-### Build QGIS
+## Build QGIS
 
 Select the `all` target and click **Build Project "qgis-x.x.x"**. (Showing the **Compile Output** tab allows log output of the build.)
 
@@ -153,18 +183,34 @@ Select the `all` target and click **Build Project "qgis-x.x.x"**. (Showing the *
 
 Unless the source code is unstable, you do not have to `make install`. If the core plugins are staged with `make staged-plugins` or `make staged-plugins-pyc` after the build, you should be able to run the QGIS.app directly from the build directory.
 
-### Run Unit Tests
+## Run Unit Tests
 
 Open a Terminal.app session and issue the following to run all tests:
 
-```
-cd /path/to/QGIS/build/dir
+```bash
+export QGIS_BUILD="/path/to/QGIS/build/dir"
+export DYLD_LIBRARY_PATH=${QGIS_BUILD}/output/lib:${QGIS_BUILD}/PlugIns/qgis
+export PATH=${HOMEBREW_PREFIX}/bin:${HOMEBREW_PREFIX}/sbin:/usr/bin:/bin:/usr/sbin:/sbin:/opt/X11/bin::/usr/X11/bin
+export PYTHONHOME=${HOMEBREW_PREFIX}/Frameworks/Python.framework/Versions/2.7
+export PYTHONPATH=${HOMEBREW_PREFIX}/lib/python2.7/site-packages
+export PYQGIS_STARTUP=${HOMEBREW_PREFIX}/Library/Taps/osgeo/homebrew-osgeo4mac/enviro/python_startup.py
+export GDAL_DRIVER_PATH=${HOMEBREW_PREFIX}/lib/gdalplugins
+
+echo "Homebrew:          $HOMEBREW_PREFIX"
+echo "DYLD_LIBRARY_PATH: $DYLD_LIBRARY_PATH"
+echo "PATH:              $PATH"
+echo "PYTHONHOME:        $PYTHONHOME"
+echo "PYTHONPATH:        $PYTHONPATH"
+echo "PYQGIS_STARTUP:    $PYQGIS_STARTUP"
+echo "GDAL_DRIVER_PATH:  $GDAL_DRIVER_PATH"
+
+cd ${QGIS_BUILD}
 make test
 ```
 
 The unit tests do not have a complete success rate across all platforms. See [QGIS CDash reporting site](http://dash.orfeo-toolbox.org/index.php?project=QGIS) for confirmation that any failing tests are, or are not, isolated to your build.
 
-### External Qt Creator Tools
+## External Qt Creator Tools
 
 * Consider adding `qgis-cmake-options.py` as an external tool in Qt Creator:
 
@@ -176,7 +222,7 @@ The unit tests do not have a complete success rate across all platforms. See [QG
 
   If you have done an initial build using CMake option `-D WITH_ASTYLE=TRUE` (default for `qgis-cmake-options.py`) then a `qgisstyle` utility was built and installed to `/path/to/source/of/QGIS/scripts` and the `prepare-commit.sh` script can be used to clean up staged changes _prior_ to committing to locally cloned repository. This fixes up your code and makes it meet syntax guidelines. It is highly recommended you do this prior to your commits that will comprise pull requests to the QGIS project.
 
-### PyCharm Configuration
+## PyCharm Configuration
 
 You can add the `qgis.core`, `qgis.gui`, etc. modules' parent path to the `sys.path` of your PyCharm project's Python interpreter (here using Homebrew's Python):
 
