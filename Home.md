@@ -2,7 +2,7 @@
 
 ![](https://github.com/OSGeo/homebrew-osgeo4mac/raw/master/docs/assets/osgeo-logo-brew-rgb.png)
 
-Welcomed to the Homebrew OSGeo wiki. 
+<p align="center"><b>Welcomed to the Homebrew OSGeo wiki.</b></p>
 
 ------
 
