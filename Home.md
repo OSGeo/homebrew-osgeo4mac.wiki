@@ -1,4 +1,6 @@
-Welcome to the homebrew-osgeo4mac wiki!
+
+
+![](https://github.com/OSGeo/homebrew-osgeo4mac/raw/master/docs/assets/osgeo-logo-brew-rgb.png)
 
 ### Current Pages
 
