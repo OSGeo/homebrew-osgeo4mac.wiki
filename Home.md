@@ -18,4 +18,6 @@ Meanwhile, below there are some pages with some troubleshooting.
 
 [[Reporting errors]]
 
+[[Installing QGIS 3]]
+
 [[Developing on QGIS using OSGeo4Mac]]
