@@ -20,7 +20,7 @@ The options `--with-mssql`
 and `--with-oracle`
 aren't implemented at the moment because the user needs to accept licenses before building with them and it would complicate too much the building process of the bottle. `--with-postgresql10`, `--with-api-docs` and `--with-isolation` are left to the end user consideration because we consider seldom used options or features.  
 
-Anyhow, if you are interested in any of those options to be included or dropped from the default build of QGIS 3, please let us know **why** opening an [issue](https://github.com/OSGeo/homebrew-osgeo4mac/issues). 
+Anyhow, if you are interested in any of those options to be included or dropped from the default build of QGIS 3, please let us know **why** opening an [issue](https://github.com/OSGeo/homebrew-osgeo4mac/issues/new). 
 
 ## qgis-res
 
@@ -89,7 +89,7 @@ $ rm -rf $(brew --cache)
 
 and the temporary files in `/tmp` related to the build if any. 
 
-A failed installation perhaps has build `qgis_customwidgets.py` you need to delete it.
+A failed installation perhaps has build `qgis_customwidgets.py` you need to delete it.
 
 ```shell
 $ rm /usr/local/lib/python3.7/site-packages/PyQt5/uic/widget-plugins/qgis_customwidgets.py
@@ -105,4 +105,4 @@ $ brew unlink gettext python && brew link --force gettext python
 
 ## Mind the CI
 
-You have to keep in mind that if the bottle is able to build in our building server —aka CI— and it isn't able to to build or install in your machine, the problem is probably related to your local environment. We can help, but we don't promise anything. You can check the state of the build on the readme file, but you have to keep in mind, also, that some times the state is marked as failed by an error unrelated to the build, but to the deployment. Usually it can't upload the bottles to the bottle server and we upload them manually.
+You have to keep in mind that if the bottle is able to build in our building server —aka CI— and it isn't able to to build or install in your machine, the problem is probably related to your local environment. We can help, but we don't promise anything. You can check the state of the build on the readme file, but you have to keep in mind, also, that some times the state is marked as failed by an error unrelated to the build, but to the deployment. Usually it can't upload the bottles to the bottle server and we upload them manually.
