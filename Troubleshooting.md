@@ -20,7 +20,7 @@ Since the build of QGIS 3 has a lot of dependencies you perhaps could run into a
 It seems that there was a small change in OTB, I will correct it in the next release of QGIS.
 You can solve this by temporarily renaming `OtbUtils` file. 
 
-```
+```shell
 $ mv /usr/local/Cellar/qgis/3.6.0_4/QGIS.app/Contents/Resources/python/plugins/otb/OTBUtils.py /usr/local/Cellar/qgis/3.6.0_4/QGIS.app/Contents/Resources/python/plugins/otb/OtbUtils.py
 ```
 
