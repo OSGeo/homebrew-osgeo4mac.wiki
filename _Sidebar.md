@@ -1,4 +1,4 @@
-<img  width="200" src="https://github.com/OSGeo/homebrew-osgeo4mac/raw/master/docs/assets/osgeo-logo-brew-rgb.png">
+<img  width="150" src="https://github.com/OSGeo/homebrew-osgeo4mac/raw/master/docs/assets/osgeo-logo-brew-rgb.png">
 
   * [Home](./Home)
   * [Installing QGIS 3](./Installing-QGIS-3)
